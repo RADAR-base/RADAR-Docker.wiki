@@ -29,6 +29,8 @@ The environment we are taking into account is composed by:
     * `private-network` accessible via either ethernet or wifi (i.e. `private-wifi`)
     * `public-wifi` that provides access to Internet
 
+![](https://raw.githubusercontent.com/wiki/RADAR-CNS/RADAR-Docker/images/env.png)
+
 We want to allow Windows machines and Android devices to reach our Ubuntu server using the `private-network` and Android devices to contact another server available on the public Internet via `public-wifi`.
 
 The idea is to expose our platform on the network `private-network` (i.e. `192.168.1.0/24`) and set as gateway the `public-wifi` for accessing Internet. To do that we need:
