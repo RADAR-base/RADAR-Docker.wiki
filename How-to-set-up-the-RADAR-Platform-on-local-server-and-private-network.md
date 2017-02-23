@@ -1,6 +1,11 @@
-The goal of this wifi is to set up a **private network** for a pilot study and provide access to a restricted number of web sites on public **Internet**.
 
-Let us consider that:
+These instructions describe how the RADAR Platform can be used for streaming data collection on a local network with the Empatica E4 devices (which do need an outbound connection to data.empatica.com). The context here was the RADAR Epilepsy Patient in-hospital data collection study where data from the E4 devices are being benchmarked for seizure detection against the gold standard of Video-EEG. Synchronization between the Android Device and Video-EEGs uses a local timeserver for synchronization.
+
+
+
+The goal of this wifi is to set up a **private network** for a pilot study and provide access to a restricted number of web sites on the public **Internet**.
+
+The hardware components are described as follows:
 * your Operating System is **Ubuntu 16.04**. You can check it running on the command-line:
 ```shell
 $ sb_release -a
@@ -35,7 +40,7 @@ We want to allow Windows machines and Android devices to reach our Ubuntu server
 
 The idea is to expose our platform on the network `private-network` (i.e. `192.168.1.0/24`) and set as gateway the `public-wifi` for accessing Internet. To do that we need:
 * a **HTTP Proxy** listening on `192.168.1.100` to provide access to internet
-* a **Firewall** to control the incoming and outcoming traffic
+* a **Firewall** to control the incbound and outbound traffic
 
 As Proxy we have selected an open source project called [Tinyproxy](https://tinyproxy.github.io) and as Firewall another open source project named [UFW](https://github.com/jbq/ufw).
 
@@ -52,7 +57,7 @@ Once the installation is complete, open the `Tinyproxy` configuration file with 
 ```shell
 $ sudo vim /etc/tinyproxy.conf
 ```
-By default `Tinyproxy` will only accept connections from 127.0.0.1. For allowing the Android device to access it, we need to modify the authorisation controls section adding the Android IP address to the allow list:
+By default `Tinyproxy` will only accept connections from 127.0.0.1. To allow the Android device to access it, we need to modify the authorisation controls section adding the Android IP address to the allow list:
 ```shell
 Allow 127.0.0.1
 Allow 192.168.1.12/30
@@ -82,6 +87,13 @@ Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
 0.0.0.0         10.131.135.1    0.0.0.0         UG    600    0      0   wlp5s1
 ``` 
 As you can see, the default gateway is the `enp5s0` NIC, while only `wlp5s1` has internet access. We need to change the priority of `wlp5s1` and make this change durable. [Ifmetric](http://manpages.ubuntu.com/manpages/precise/man8/ifmetric.8.html) solves our problem. Open a command-line and run:
+
+ifmetric is not available by default.
+```
+sudo apt-get update
+sudo apt-get install ifmetric
+```
+
 ```shell
 $ sudo vim /etc/network/if-up.d/radar
 ``` 
