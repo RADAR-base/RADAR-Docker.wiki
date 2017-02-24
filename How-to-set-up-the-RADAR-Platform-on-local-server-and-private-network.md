@@ -187,18 +187,18 @@ ENABLED=yes
 Reboot the server.
 To check that everything is working as expected, run on the command-line:
 ```shell
-curl -H 'Cache-Control: no-cache' -x 192.168.1.100:8888 https://data.empatica.com --connect-timeout 8 \
-    --max-time 20
-curl -H 'Cache-Control: no-cache' -x 192.168.1.100:8888 https://184.169.135.131 --connect-timeout 8 \
-    --max-time 20
-curl -H 'Cache-Control: no-cache' -x 192.168.1.100:8888 https://www.google.com --connect-timeout 8 \
-    --max-time 20
+curl -H 'Cache-Control: no-cache' -x 192.168.1.100:8888 https://data.empatica.com  \ 
+     --connect-timeout 8 --max-time 20
+curl -H 'Cache-Control: no-cache' -x 192.168.1.100:8888 https://184.169.135.131  \ 
+     --connect-timeout 8 --max-time 20
+curl -H 'Cache-Control: no-cache' -x 192.168.1.100:8888 https://www.google.com \
+     --connect-timeout 8 --max-time 20
 ```
 While the first two commands should be allow, the third will return an error saying that the address cannot be reached.
 Install the `RADAR-CNS Platform` following this [link](https://github.com/RADAR-CNS/RADAR-Docker/tree/backend-integration) and check that the `REST-PROXY` can be contacted:
 ```shell
-curl -H 'Cache-Control: no-cache' -x 192.168.1.100:8888 http://192.168.1.100:8082/topics --connect-timeout 8  \
-    --max-time 20
+curl -H 'Cache-Control: no-cache' -x 192.168.1.100:8888 http://192.168.1.100:8082/topics \
+     --connect-timeout 8 --max-time 20
 ```
 This should show you allow available Kafka topics.
 
