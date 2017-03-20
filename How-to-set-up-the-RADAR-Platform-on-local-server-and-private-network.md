@@ -15,17 +15,19 @@ Description:	Ubuntu 16.04.1 LTS
 Release:	16.04
 Codename:	xenial
 ```
-* your machine has 2 network interfaces named **enp5s0** and **wlp5s1**, which are respectively an ethernet NIC and a wifi NIC. To check your interfaces name run on the command-line:
+* your machine has 3 network interfaces named **enp2s0**, **enp5s0** and **wlp5s1**, which are respectively two ethernet NICs and a wifi NIC. To check your interfaces name run on the command-line:
 ```shell
 $ netstat -i
 Iface   MTU Met   RX-OK RX-ERR RX-DRP RX-OVR    TX-OK TX-ERR TX-DRP TX-OVR Flg
+enp2s0     1500 0      4622      0      0 0          2947      0      0      0 BMRU
 enp5s0     1500 0      4622      0      0 0          2947      0      0      0 BMRU
 wlp5s1     1500 0     85841      0      0 0         53685      0      0      0 BMRU
 ```
 > **Note**: The entire wiki can be generalised just substituting your NIC names with ours.
 
 The environment we are taking into account is composed by:
-* our Ubuntu server with two NICs:
+* our Ubuntu server with three NICs:
+    * `enp2s0 192.168.1.105`
     * `enp5s0 192.168.1.100`
     * `wlp5s1 10.131.135.186` connected to the `public-wifi`
 * four Windows machines connected via ethernet with IPs in range `192.168.1.2/31`
@@ -39,8 +41,9 @@ The environment we are taking into account is composed by:
 We want to allow Windows machines and Android devices to reach our Ubuntu server using the `private-network` and Android devices to contact another server available on the public Internet via `public-wifi`.
 
 The idea is to expose our platform on the network `private-network` (i.e. `192.168.1.0/24`) and set as gateway the `public-wifi` for accessing Internet. To do that we need:
+* the **RADAR-Platform** listening on `192.168.1.105`
 * a **HTTP Proxy** listening on `192.168.1.100` to provide access to internet
-* a **Firewall** to control the incbound and outbound traffic
+* a **Firewall** to control the inbound and outbound traffic
 
 As Proxy we have selected an open source project called [Tinyproxy](https://tinyproxy.github.io) and as Firewall another open source project named [UFW](https://github.com/jbq/ufw).
 
@@ -73,17 +76,20 @@ To start Tinyproxy on boot, we need to modify the `/etc/rc.local` file adding as
 ```shell
 $ sudo /etc/init.d/tinyproxy start
 ```
-Now, we can connect the Android devices on the `private-wifi` specifying as proxy
+Now, we can connect the Android devices on the `private-wifi` setting as proxy
 ```
 host: 192.168.1.100
 port: 8888
 ``` 
+and specifying to bypass the proxy for `192.168.1.105`.
+> **Note**: Bypassing `Tinyproxy` to access the RADAR Platform allows us to achieve better performance, data sources can reach the server with less network hopes.
 The Android devices will notify you saying that there is not Internet connection. This issue is due to the Ubuntu IP table. Run by conmand-line
 ```shell
 $ route -n
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
 0.0.0.0         192.168.1.1     0.0.0.0         UG    100    0      0   enp5s0
+0.0.0.0         192.168.1.1     0.0.0.0         UG    101    0      0   enp2s0
 0.0.0.0         10.131.135.1    0.0.0.0         UG    600    0      0   wlp5s1
 ``` 
 As you can see, the default gateway is the `enp5s0` NIC, while only `wlp5s1` has internet access. We need to change the priority of `wlp5s1` and make this change durable. [Ifmetric](http://manpages.ubuntu.com/manpages/precise/man8/ifmetric.8.html) solves our problem. Open a command-line and run:
@@ -111,7 +117,7 @@ Restart the network manager
 sudo /etc/init.d/network-manager restart
 ```
 And now, Android devices can access Internet. If for any reason it does not work, reboot the server.
-We nee to limit the number of address that can be reached via Tinyproxy.
+We need to limit the number of address that can be reached via Tinyproxy.
 The next step is configuring **ufw** since it is pre-installed in Ubuntu. We want to allow:
 * all traffic in both direction on the `private-network`
 * allow access to a specific public IP on HTTPS
