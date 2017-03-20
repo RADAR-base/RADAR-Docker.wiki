@@ -10,10 +10,10 @@ The hardware components are described as follows:
 ```shell
 $ sb_release -a
 No LSB modules are available.
-Distributor ID:	Ubuntu
-Description:	Ubuntu 16.04.1 LTS
-Release:	16.04
-Codename:	xenial
+Distributor ID: Ubuntu
+Description:    Ubuntu 16.04.1 LTS
+Release:    16.04
+Codename:   xenial
 ```
 * your machine has 3 network interfaces named **enp2s0**, **enp5s0** and **wlp5s1**, which are respectively two ethernet NICs and a wifi NIC. To check your interfaces name run on the command-line:
 ```shell
@@ -159,9 +159,9 @@ By default, `ufw` denies all traffic in both directions.
         ;; OPT PSEUDOSECTION:
         ; EDNS: version: 0, flags:; udp: 4096
         ;; QUESTION SECTION:
-        ;data.empatica.com.		IN	A  
+        ;data.empatica.com.     IN  A  
         ;; ANSWER SECTION:
-        data.empatica.com.	300	IN	A	184.169.135.131
+        data.empatica.com.  300 IN  A   184.169.135.131
         ;; Query time: 7 msec
         ;; SERVER: 127.0.1.1#53(127.0.1.1)
         ;; WHEN: Thu Feb 23 19:11:45 GMT 2017
