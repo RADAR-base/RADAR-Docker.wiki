@@ -168,6 +168,7 @@ By default, `ufw` denies all traffic in both directions.
         ;; MSG SIZE  rcvd: 62
     ```
     > **Note**: This configuration is valid as long as the public server that you want to access does not change IP address. In case it changes, run again `dig` and update the firewall rule.
+
     Repeat this step also for `www.empatica.com`
 
 5. allow the Network Time Protocol
@@ -188,6 +189,7 @@ By default, `ufw` denies all traffic in both directions.
     ```
     > **Note**: The Github's IP address range has been extracted form [here](https://help.github.com/articles/github-s-ip-addresses/).
 These IPs may change (or be added to) in the future, but in any case following the previous link you can find the up-to-date information.
+
 By default, `ufw` is not automatically enabled. To start it upon boot, modify the configuration file `/etc/ufw/ufw.conf`
 ```shell
 ENABLED=yes
@@ -219,3 +221,6 @@ This should show you allow available Kafka topics.
 * to check the `Tinyproxy` log run `sudo tail -f /var/log/tinyproxy/tinyproxy.log`
 * to check the `sudo ufw status`
 * to remove a firewall rule, run `sudo ufw status numbered` and then `sudo ufw delete #`. Anytime, you remove a rule the list numbers may change. To remove multiple rules, run first the status command and the remove.
+
+### Android Network
+`Tinyproxy`'s log reports connections to `connectivitycheck.gstatic.com/generate_204`. This URL is used by `Android`,  since `Android Marshmallow 6.0.0_r1`, to check whether the device is connected to the public internet. Since `ufw` is denying all traffic by default, this Google service cannot be accessed and the device will notify that it is connected to a network without internet access.
