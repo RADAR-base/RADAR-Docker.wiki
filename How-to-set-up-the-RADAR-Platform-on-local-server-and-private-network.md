@@ -144,9 +144,9 @@ By default, `ufw` denies all traffic in both directions.
     sudo ufw allow out on enp5s0 to any port 8888
     sudo ufw allow in on enp5s0 to any port 8888
     ```
-4. provide access to a specific public IP address on NIC `wlp5s1`
+4. provide HTTPS access to a specific public IP address on NIC `wlp5s1`
     ```shell
-    sudo ufw allow out on wlp5s1 to 184.169.135.131
+    sudo ufw allow out on wlp5s1 to 184.169.135.131 on 443
     ```
     > **Note**: If you want to allow access to a public IP but you know the URL you can use the command `dig` to find the public IP. For example
     ```shell
