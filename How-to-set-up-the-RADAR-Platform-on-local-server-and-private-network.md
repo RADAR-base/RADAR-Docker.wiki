@@ -63,7 +63,7 @@ $ sudo vim /etc/tinyproxy.conf
 By default `Tinyproxy` will only accept connections from 127.0.0.1. To allow the Android device to access it, we need to modify the authorisation controls section adding the Android IP address to the allow list:
 ```shell
 Allow 127.0.0.1
-Allow 192.168.1.12/30
+Allow 192.168.1.0/24
 ```
 By default, `Tinyproxy` listens on port `8888`, but it can be changed to whatever you like.
 > **Note**: If you want to run your `Tinyproxy` server on a port lower than 1024 you will need to start `Tinyproxy` using root.
