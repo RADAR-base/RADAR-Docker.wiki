@@ -72,9 +72,9 @@ Save the configuration and restart the service.
 ```shell
 $ sudo /etc/init.d/tinyproxy restart
 ```
-To start Tinyproxy on boot, we need to modify the `/etc/rc.local` file adding as last command before `exit 0`
+To start Tinyproxy on boot
 ```shell
-$ sudo /etc/init.d/tinyproxy start
+$ sudo systemctl enable tinyproxy
 ```
 Now, we can connect the Android devices on the `private-wifi` setting as proxy
 ```
