@@ -130,7 +130,7 @@ By default, `ufw` denies all traffic in both directions.
 
 1. enable `ufw`
     ```shell
-    sudo ufw eanble
+    sudo ufw enable
     ```
 
 2. allow all traffic on the `private-network`
