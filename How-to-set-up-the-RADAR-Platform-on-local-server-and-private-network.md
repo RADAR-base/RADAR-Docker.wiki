@@ -163,12 +163,18 @@ By default, `ufw` denies all traffic in both directions.
     sudo ufw allow to 192.168.1.0/24
     ```
 
-3. allow all traffic on port `8888` within the `private-network`
+3. set default behaviour
+    ```shell
+    sudo ufw default deny incoming
+    sudo ufw default deny outgoing
+    ```
+
+4. allow all traffic on port `8888` within the `private-network`
     ```shell
     sudo ufw allow out on enp5s0 to any port 8888
     sudo ufw allow in on enp5s0 to any port 8888
     ```
-4. provide HTTPS access to a specific public IP address on NIC `wlp5s1`
+5. provide HTTPS access to a specific public IP address on NIC `wlp5s1`
     ```shell
     sudo ufw allow out on wlp5s1 to 184.169.135.131 port 443
     ```
@@ -195,17 +201,23 @@ By default, `ufw` denies all traffic in both directions.
 
     Repeat this step also for `www.empatica.com`
 
-5. allow the Network Time Protocol
+6. allow the Network Time Protocol
     ```shell
     sudo ufw allow ntp
     ```
 
-6. provide access to the public DNS servers
+7. allow DHCP
+    ```shell
+    sudo ufw allow out on wlp5s1 to any port 67 proto udp
+    sudo ufw allow out on wlp5s1 to any port 68 proto udp
+    ```
+
+8. provide access to the public DNS servers
     ```shell
     sudo ufw allow domain
     ```
 
-7. provide access to `git` and Github.com on HTTPS via NIC `wlp5s1 `
+9. provide access to `git` and Github.com on HTTPS via NIC `wlp5s1 `
     ```shell
     sudo ufw allow git
     sudo ufw allow out on wlp5s1 to 192.30.252.0/22 port 443
