@@ -203,7 +203,8 @@ By default, `ufw` denies all traffic in both directions.
 
 6. allow the Network Time Protocol
     ```shell
-    sudo ufw allow ntp
+    sudo ufw allow in on wlp5s1 to any port 123
+    sudo ufw allow out on wlp5s1 to any port 123
     ```
 
 7. allow DHCP
