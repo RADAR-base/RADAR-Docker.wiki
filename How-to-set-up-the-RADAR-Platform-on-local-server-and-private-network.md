@@ -214,7 +214,8 @@ By default, `ufw` denies all traffic in both directions.
 
 8. provide access to the public DNS servers
     ```shell
-    sudo ufw allow domain
+    sudo ufw allow in on wlp5s1 to any port 53
+    sudo ufw allow out on wlp5s1 to any port 53
     ```
 
 9. provide access to `git` and Github.com on HTTPS via NIC `wlp5s1 `
