@@ -219,7 +219,13 @@ By default, `ufw` denies all traffic in both directions.
     sudo ufw allow out on wlp5s1 to any port 53
     ```
 
-9. provide access to `git` and Github.com on HTTPS via NIC `wlp5s1 `
+9. allow SMTP traffic for RADAR-CNS monitors
+    ```shell
+    sudo ufw allow in on wlp5s1 to any port 25
+    sudo ufw allow out on wlp5s1 to any port 25
+    ```
+
+10. provide access to `git` and Github.com on HTTPS via NIC `wlp5s1 `
     ```shell
     sudo ufw allow git
     sudo ufw allow out on wlp5s1 to 192.30.252.0/22 port 443
