@@ -6,9 +6,9 @@ These instructions describe how the RADAR Platform can be used for streaming dat
 The goal of this wifi is to set up a **private network** for a pilot study and provide access to a restricted number of web sites on the public **Internet**.
 
 The hardware components are described as follows:
-* your Operating System is **Ubuntu 16.04**. You can check it running on the command-line:
+* your Operating System is **Ubuntu Server 16.04**. You can check it running on the command-line:
 ```shell
-$ sb_release -a
+$ lsb_release -a
 No LSB modules are available.
 Distributor ID: Ubuntu
 Description:    Ubuntu 16.04.1 LTS
@@ -47,7 +47,64 @@ The idea is to expose our platform on the network `private-network` (i.e. `192.1
 
 As Proxy we have selected an open source project called [Tinyproxy](https://tinyproxy.github.io) and as Firewall another open source project named [UFW](https://github.com/jbq/ufw).
 
-First, update your system's package list from the command-line:
+First, specify static IPs in `/etc/network/interfaces` and to add credential for the `public-wifi`:
+```shell
+auto wlp5s1
+    iface wlp5s1 inet dhcp
+    metric 100
+    wpa-conf /etc/wpa_supplicant/wpa_supplicant.conf
+
+auto enp2s0
+    iface enp2s0 inet static
+    metric 300
+    address 192.168.1.200
+    netmask 255.255.255.0
+    network 192.168.1.0
+    gateway 192.168.1.1
+
+auto enp5s0
+    iface enp5s0 inet static
+    metric 200
+    address 192.168.1.100
+    netmask 255.255.255.0
+    network 192.168.1.0
+    gateway 192.168.1.1
+```
+
+Create the wpa specification in `/etc/wpa_supplicant/wpa_supplicant.conf`
+```shell
+ctrl_interface=/var/run/wpa_supplicant
+network={
+   scan_ssid=1
+   ssid="eduroam"
+   key_mgmt=WPA-EAP
+   eap=PEAP
+   identity="YOUR-USERNAME"
+   password="YOUR-PASSWORD"
+   ca_cert="/etc/ssl/certs/AddTrust_External_Root.pem"
+   phase1="peaplabel=0"
+   phase2="auth=MSCHAPV2"
+}
+```
+
+Restart the network service
+```shell
+$ sudo service networking restar
+```
+
+Run by conmand-line `route -n` to check the new routing table listing all NICs with the new `Metric`s
+```shell
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.41.128.1     0.0.0.0         UG    100    0        0 wlp5s1
+0.0.0.0         192.168.1.1     0.0.0.0         UG    200    0        0 enp5s0
+0.0.0.0         192.168.1.1     0.0.0.0         UG    300    0        0 enp2s0
+10.41.128.0     0.0.0.0         255.255.128.0   U     0      0        0 wlp5s1
+192.168.1.0     0.0.0.0         255.255.255.0   U     0      0        0 enp2s0
+192.168.1.0     0.0.0.0         255.255.255.0   U     0      0        0 enp5s0
+```
+
+Then, update your system's package list from the command-line:
 ```shell
 $ sudo apt-get update
 ```
@@ -83,40 +140,7 @@ port: 8888
 ``` 
 and specifying to bypass the proxy for `192.168.1.200`.
 > **Note**: Bypassing `Tinyproxy` to access the RADAR Platform allows us to achieve better performance, data sources can reach the server with less network hopes.
-The Android devices will notify you saying that there is not Internet connection. This issue is due to the Ubuntu IP table. Run by conmand-line
-```shell
-$ route -n
-Kernel IP routing table
-Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
-0.0.0.0         192.168.1.1     0.0.0.0         UG    100    0      0   enp5s0
-0.0.0.0         192.168.1.1     0.0.0.0         UG    101    0      0   enp2s0
-0.0.0.0         10.131.135.1    0.0.0.0         UG    600    0      0   wlp5s1
-``` 
-As you can see, the default gateway is the `enp5s0` NIC, while only `wlp5s1` has internet access. We need to change the priority of `wlp5s1` and make this change durable. [Ifmetric](http://manpages.ubuntu.com/manpages/precise/man8/ifmetric.8.html) solves our problem. Open a command-line and run:
 
-ifmetric is not available by default.
-```
-sudo apt-get update
-sudo apt-get install ifmetric
-```
-
-```shell
-$ sudo vim /etc/network/if-up.d/radar
-``` 
-Add
-```
-#!/bin/sh
-ifmetric wlp5s1 10
-```
-Close it and make it executable:
-```shell
-$ sudo chmod +x /etc/network/if-up.d/radar
-``` 
-Restart the network manager
-```shell
-sudo /etc/init.d/network-manager restart
-```
-And now, Android devices can access Internet. If for any reason it does not work, reboot the server.
 We need to limit the number of address that can be reached via Tinyproxy.
 The next step is configuring **ufw** since it is pre-installed in Ubuntu. We want to allow:
 * all traffic in both direction on the `private-network`
