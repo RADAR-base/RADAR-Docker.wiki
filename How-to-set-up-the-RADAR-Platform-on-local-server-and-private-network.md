@@ -268,3 +268,6 @@ This should show you allow available Kafka topics.
 
 ### Android Network
 `Tinyproxy`'s log reports connections to `connectivitycheck.gstatic.com/generate_204`. This URL is used by `Android`,  since `Android Marshmallow 6.0.0_r1`, to check whether the device is connected to the public internet. Since `ufw` is denying all traffic by default, this Google service cannot be accessed and the device will notify that it is connected to a network without internet access.
+
+### Improvements
+If the router has the functionality to set a `whitelist` of `MAC` addresses allowed to join the network, we strongly recommend to enable it jointly with the usual password credentials. Add all UDOOS and server `MAC` addresses, and then add the `MAC` addresses of all staff members NICs that are allow to access the environment.
