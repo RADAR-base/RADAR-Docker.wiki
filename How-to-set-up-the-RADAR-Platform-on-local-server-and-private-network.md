@@ -169,10 +169,16 @@ By default, `ufw` denies all traffic in both directions.
     sudo ufw default deny outgoing
     ```
 
-4. allow all traffic on port `8888` within the `private-network`
+4. allow all traffic on port `8888`, `8081` and `8082` within the `private-network`
     ```shell
     sudo ufw allow out on enp5s0 to any port 8888
     sudo ufw allow in on enp5s0 to any port 8888
+    sudo ufw allow out on enp2s0 to any port 8082
+    sudo ufw allow in on enp2s0 to any port 8082
+    sudo ufw allow out on enp2s0 to any port 8081
+    sudo ufw allow in on enp2s0 to any port 8081
+    sudo ufw allow out on enp2s0 to any port 8888
+    sudo ufw allow in on enp2s0 to any port 8888
     ```
 5. provide HTTPS access to a specific public IP address on NIC `wlp5s1`
     ```shell
