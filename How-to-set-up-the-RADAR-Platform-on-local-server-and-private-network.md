@@ -1,12 +1,10 @@
 
-These instructions describe how the RADAR Platform can be used for streaming data collection on a local network with the Empatica E4 devices (which do need an outbound connection to data.empatica.com). The context here was the RADAR Epilepsy Patient in-hospital data collection study where data from the E4 devices are being benchmarked for seizure detection against the gold standard of Video-EEG. Synchronization between the Android Device and Video-EEGs uses a local timeserver for synchronization.
-
-
+These instructions describe how the RADAR Platform can be used for streaming data collection on a local network with the Empatica E4 devices (which do need an outbound connection to data.empatica.com). The context here was the RADAR Epilepsy Patient in-hospital data collection study where data from the E4 devices are being benchmarked for seizure detection against the gold standard of Video-EEG. Synchronization between the Android Device and Video-EEGs uses a local timeserver for synchronisation.
 
 The goal of this wifi is to set up a **private network** for a pilot study and provide access to a restricted number of web sites on the public **Internet**.
 
 The hardware components are described as follows:
-* your Operating System is **Ubuntu Server 16.04**. You can check it running on the command-line:
+* the Operating System is **Ubuntu Server 16.04**. Can check it running on the command-line:
 ```shell
 $ lsb_release -a
 No LSB modules are available.
@@ -15,7 +13,7 @@ Description:    Ubuntu 16.04.1 LTS
 Release:    16.04
 Codename:   xenial
 ```
-* your machine has 3 network interfaces named **enp2s0**, **enp5s0** and **wlp5s1**, which are respectively two ethernet NICs and a wifi NIC. To check your interfaces name run on the command-line:
+* the machine has 3 network interfaces named **enp2s0**, **enp5s0** and **wlp5s1**, which are respectively two ethernet NICs and a wifi NIC. To check your interfaces name run on the command-line:
 ```shell
 $ netstat -i
 Iface   MTU Met   RX-OK RX-ERR RX-DRP RX-OVR    TX-OK TX-ERR TX-DRP TX-OVR Flg
@@ -23,7 +21,8 @@ enp2s0     1500 0      4622      0      0 0          2947      0      0      0 B
 enp5s0     1500 0      4622      0      0 0          2947      0      0      0 BMRU
 wlp5s1     1500 0     85841      0      0 0         53685      0      0      0 BMRU
 ```
-> **Note**: The entire wiki can be generalised just substituting your NIC names with ours.
+> **Note**: The entire wiki can be generalised just substituting NIC names.
+> **Note**: The Operating System must be up to date. Before starting the set up, connect the machine to internet and run `apt-get update && apt-get upgrade`. 
 
 The environment we are taking into account is composed by:
 * our Ubuntu server with three NICs:
@@ -47,13 +46,8 @@ The idea is to expose our platform on the network `private-network` (i.e. `192.1
 
 As Proxy we have selected an open source project called [Tinyproxy](https://tinyproxy.github.io) and as Firewall another open source project named [UFW](https://github.com/jbq/ufw).
 
-First, specify static IPs in `/etc/network/interfaces` and to add credential for the `public-wifi`:
+First, specify static IPs in `/etc/network/interfaces`:
 ```shell
-auto wlp5s1
-    iface wlp5s1 inet dhcp
-    metric 100
-    wpa-conf /etc/wpa_supplicant/wpa_supplicant.conf
-
 auto enp2s0
     iface enp2s0 inet static
     metric 300
@@ -71,42 +65,118 @@ auto enp5s0
     gateway 192.168.1.1
 ```
 
-Create the wpa specification in `/etc/wpa_supplicant/wpa_supplicant.conf`
-```shell
-ctrl_interface=/var/run/wpa_supplicant
-network={
-   scan_ssid=1
-   ssid="eduroam"
-   key_mgmt=WPA-EAP
-   eap=PEAP
-   identity="YOUR-USERNAME"
-   password="YOUR-PASSWORD"
-   ca_cert="/etc/ssl/certs/AddTrust_External_Root.pem"
-   phase1="peaplabel=0"
-   phase2="auth=MSCHAPV2"
-}
-```
-
 Restart the network service
 ```shell
-$ sudo service networking restar
+$ sudo service networking restart
 ```
 
-Run by conmand-line `route -n` to check the new routing table listing all NICs with the new `Metric`s
+To manage the connection with the `public-wifi` is suggested to use the `NetworkManager` instead of the `interfaces`. This is needed due to possible authentication issues related to the certificates.
+First of all, install the `NetworkManager `
+```shell
+$ sudo apt-get install network-manager
+$ sudo systemctl enable NetworkManager
+$ sudo reboot
+```
+
+After rebooting, find the `public-wifi`'s `bssid`s
+```shell
+$ nmcli -f in-use,ssid,bssid dev wifi
+```
+
+From the returned list, copy the needed `bssid`s
+```
+*  SSID                  BSSID
+   2.4-RADAR             50:C7:BF:1D:99:4A
+   SGDP-DOBSON           20:C9:D0:1E:15:53
+   Daniel’s MacBook Pro  F4:5C:89:B4:5D:CB
+   SLaMFT                DC:A5:F4:9C:3E:14
+   eduroam               DC:A5:F4:9C:3E:10
+   The Cloud             DC:A5:F4:9C:3E:15
+   KINGSWAP              DC:A5:F4:9C:3E:12
+   PLOCAL                DC:A5:F4:9C:3E:13
+   KINGSWAP              DC:A5:F4:65:10:52
+   PLOCAL                DC:A5:F4:65:10:53
+   eduroam               DC:A5:F4:65:10:50
+   The Cloud             DC:A5:F4:65:10:55
+   SLaMFT                DC:A5:F4:65:10:54
+```
+For instance, for `eduroam` the `bssid`s are `DC:A5:F4:9C:3E:10` and `DC:A5:F4:65:10:50`.
+
+Run `ifconfig <WIFI-NIC>` to find the `MAC-Address` of the wifi `NIC`, it is listed as `HWaddr`
+```shell
+$ ifconfig wlp5s1
+wlp5s1    Link encap:Ethernet  HWaddr 84:16:f9:f3:bc:99
+          inet6 addr: fe80::fc94:f910:d176:1478/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:3798 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:3676 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:518300 (518.3 KB)  TX bytes:407318 (407.3 KB)
+```
+
+In this case `84:16:f9:f3:bc:99`.
+Go to `/etc/NetworkManager/system-connections` and create a file with the same name of the `public-wifi`. In case of `eduroam`, run `sudo vim eduroam` and paste the following configuration file inserting the correct parameters
+```shell
+[connection]
+id=eduroam
+uuid=
+type=wifi
+permissions=
+secondaries=
+timestamp=
+
+[wifi]
+mac-address=<HW-ADDRESS>
+mac-address-blacklist=
+mac-address-randomization=0
+mode=infrastructure
+seen-bssids=<AP-HW-ADDRESS>
+ssid=eduroam
+
+[wifi-security]
+group=
+key-mgmt=wpa-eap
+pairwise=
+proto=
+
+[802-1x]
+altsubject-matches=
+eap=peap;
+identity=<USERNAME>
+password=<PASSWORD>
+phase2-altsubject-matches=
+phase2-auth=mschapv2
+
+[ipv4]
+dns-search=
+method=auto
+
+[ipv6]
+addr-gen-mode=stable-privacy
+dns-search=
+ip6-privacy=0
+method=auto
+```
+>Note: in case of multiple `bssids`, insert them as a semicolon separated list `DC:A5:F4:9C:3E:10;DC:A5:F4:65:10:50;`.
+
+Now, reboot and then check that the `public-wifi` is connected running `nmcli d`
+```shell
+DEVICE           TYPE      STATE      CONNECTION
+wlp5s1           wifi      connected  eduroam
+enp2s0           ethernet  unmanaged  --
+enp5s0           ethernet  unmanaged  --
+lo               loopback  unmanaged  --
+```
+
+Run by conmand-line `route -n` to check the new routing table listing all NICs with the correct rooting policy: the only available `gateway` must be the one related to the `public-wifi`
 ```shell
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
-0.0.0.0         10.41.128.1     0.0.0.0         UG    100    0        0 wlp5s1
-0.0.0.0         192.168.1.1     0.0.0.0         UG    200    0        0 enp5s0
-0.0.0.0         192.168.1.1     0.0.0.0         UG    300    0        0 enp2s0
-10.41.128.0     0.0.0.0         255.255.128.0   U     0      0        0 wlp5s1
+0.0.0.0         10.41.128.1     0.0.0.0         UG    600    0        0 wlp5s1
+1.1.1.1         10.41.128.1     255.255.255.255 UGH   600    0        0 wlp5s1
+10.41.128.0     0.0.0.0         255.255.128.0   U     600    0        0 wlp5s1
 192.168.1.0     0.0.0.0         255.255.255.0   U     0      0        0 enp2s0
 192.168.1.0     0.0.0.0         255.255.255.0   U     0      0        0 enp5s0
-```
-
-Then, update your system's package list from the command-line:
-```shell
-$ sudo apt-get update
 ```
 
 To install **Tinyproxy** run on the command-line:
