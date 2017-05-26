@@ -113,7 +113,7 @@ In this case `84:16:f9:f3:bc:99`.
 Go to `/etc/NetworkManager/system-connections` and create a file with the same name of the `public-wifi`. For `eduroam`, run `sudo vim eduroam` and paste the following configuration file inserting the correct parameters
 ```shell
 [connection]
-id=eduroam
+id=<WIFI-SSID>
 uuid=
 type=wifi
 permissions=
