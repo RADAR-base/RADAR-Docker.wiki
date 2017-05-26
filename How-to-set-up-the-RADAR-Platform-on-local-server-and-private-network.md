@@ -83,8 +83,6 @@ After rebooting, find the `public-wifi`'s `bssid`s running `nmcli -f in-use,ssid
 *  SSID                  BSSID
    2.4-RADAR             50:C7:BF:1D:99:4A
    SGDP-DOBSON           20:C9:D0:1E:15:53
-   Daniel’s MacBook Pro  F4:5C:89:B4:5D:CB
-   SLaMFT                DC:A5:F4:9C:3E:14
    eduroam               DC:A5:F4:9C:3E:10
    The Cloud             DC:A5:F4:9C:3E:15
    KINGSWAP              DC:A5:F4:9C:3E:12
@@ -93,7 +91,6 @@ After rebooting, find the `public-wifi`'s `bssid`s running `nmcli -f in-use,ssid
    PLOCAL                DC:A5:F4:65:10:53
    eduroam               DC:A5:F4:65:10:50
    The Cloud             DC:A5:F4:65:10:55
-   SLaMFT                DC:A5:F4:65:10:54
 ```
 For instance, for `eduroam` the `bssid`s are `DC:A5:F4:9C:3E:10` and `DC:A5:F4:65:10:50`.
 
@@ -152,9 +149,9 @@ dns-search=
 ip6-privacy=0
 method=auto
 ```
->Note: in case of multiple `bssids`, insert them as a semicolon separated list `DC:A5:F4:9C:3E:10;DC:A5:F4:65:10:50;`.
+> **Note**: in case of multiple `bssids`, insert them as a semicolon separated list `DC:A5:F4:9C:3E:10;DC:A5:F4:65:10:50;`.
 
-Now, reboot and check that the `public-wifi` has been automatically connected running `nmcli d`
+Now, reboot and check the `public-wifi` has been automatically connected running `nmcli d`
 ```shell
 DEVICE           TYPE      STATE      CONNECTION
 wlp5s1           wifi      connected  eduroam
@@ -163,7 +160,7 @@ enp5s0           ethernet  unmanaged  --
 lo               loopback  unmanaged  --
 ```
 
-Run `route -n` and check the new routing table is listing all NICs with the correct rooting policy: the only available `gateway` must be the `public-wifi`
+Run `route -n` and check the routing table is now listing all NICs with the correct rooting policy: the only available `gateway` must be the `public-wifi`
 ```shell
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
@@ -202,7 +199,7 @@ Reboot the system and then run `ntpq -p`. If the Network Time Server is working 
 +sundown.speedwe 87.242.168.84    2 u  156  512  377    3.615   -0.454   1.488
 +ldn-web.globaln 85.199.214.99    2 u  155  512  377    3.337   -0.260   4.971
 ```
-The * is the one currently synchronised.
+> **Note**: The * is the one currently synchronised.
 
 To install **Tinyproxy** run on the command-line:
 ```shell
@@ -316,7 +313,6 @@ By default, `ufw` denies all traffic in both directions.
 
 8. provide access to the public DNS servers
     ```shell
-    sudo ufw allow in on wlp5s1 to any port 53
     sudo ufw allow out on wlp5s1 to any port 53
     ```
 
