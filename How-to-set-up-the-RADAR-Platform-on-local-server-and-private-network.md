@@ -22,6 +22,7 @@ enp5s0     1500 0      4622      0      0 0          2947      0      0      0 B
 wlp5s1     1500 0     85841      0      0 0         53685      0      0      0 BMRU
 ```
 > **Note**: The entire wiki can be generalised just substituting NIC names.
+
 > **Note**: The Operating System must be up to date. Before starting the set up, connect the machine to internet and run `apt-get update && apt-get upgrade`. 
 
 The environment we are taking into account is composed by:
@@ -54,7 +55,6 @@ auto enp2s0
     address 192.168.1.200
     netmask 255.255.255.0
     network 192.168.1.0
-    gateway 192.168.1.1
 
 auto enp5s0
     iface enp5s0 inet static
@@ -62,7 +62,6 @@ auto enp5s0
     address 192.168.1.100
     netmask 255.255.255.0
     network 192.168.1.0
-    gateway 192.168.1.1
 ```
 
 Restart the network service
