@@ -40,12 +40,13 @@ The environment we are taking into account is composed by:
 
 We want to allow Windows machines and Android devices to reach our Ubuntu server using the `private-network` and Android devices to contact another server available on the public Internet via `public-wifi`.
 
-The idea is to expose our platform on the network `private-network` (i.e. `192.168.1.0/24`) and set as gateway the `public-wifi` for accessing Internet. To do that we need:
+The idea is to expose our platform and the ntp server on the network `private-network` (i.e. `192.168.1.0/24`), and set as gateway the `public-wifi` for accessing Internet. To do that we need:
 * the **RADAR-Platform** listening on `192.168.1.200`
 * a **HTTP Proxy** listening on `192.168.1.100` to provide access to internet
+* a **NTP** server listening on `192.168.1.100` to provide synchronisation
 * a **Firewall** to control the inbound and outbound traffic
 
-As Proxy we have selected an open source project called [Tinyproxy](https://tinyproxy.github.io) and as Firewall another open source project named [UFW](https://github.com/jbq/ufw).
+As Proxy we have selected an open source project called [Tinyproxy](https://tinyproxy.github.io); as Firewall another open source project named [UFW](https://github.com/jbq/ufw) and as [Network Time Server](http://www.ntp.org/downloads.html) the standard linux package.
 
 First, specify static IPs in `/etc/network/interfaces`:
 ```shell
@@ -77,12 +78,7 @@ $ sudo systemctl enable NetworkManager
 $ sudo reboot
 ```
 
-After rebooting, find the `public-wifi`'s `bssid`s
-```shell
-$ nmcli -f in-use,ssid,bssid dev wifi
-```
-
-From the returned list, copy the needed `bssid`s
+After rebooting, find the `public-wifi`'s `bssid`s running `nmcli -f in-use,ssid,bssid dev wifi`. From the returned list, copy the needed `bssid`s
 ```
 *  SSID                  BSSID
    2.4-RADAR             50:C7:BF:1D:99:4A
@@ -101,9 +97,8 @@ From the returned list, copy the needed `bssid`s
 ```
 For instance, for `eduroam` the `bssid`s are `DC:A5:F4:9C:3E:10` and `DC:A5:F4:65:10:50`.
 
-Run `ifconfig <WIFI-NIC>` to find the `MAC-Address` of the wifi `NIC`, it is listed as `HWaddr`
+Run `ifconfig wlp5s1 ` to find the `MAC-Address` of the wifi `NIC`, it is listed as `HWaddr`
 ```shell
-$ ifconfig wlp5s1
 wlp5s1    Link encap:Ethernet  HWaddr 84:16:f9:f3:bc:99
           inet6 addr: fe80::fc94:f910:d176:1478/64 Scope:Link
           UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
@@ -114,7 +109,8 @@ wlp5s1    Link encap:Ethernet  HWaddr 84:16:f9:f3:bc:99
 ```
 
 In this case `84:16:f9:f3:bc:99`.
-Go to `/etc/NetworkManager/system-connections` and create a file with the same name of the `public-wifi`. In case of `eduroam`, run `sudo vim eduroam` and paste the following configuration file inserting the correct parameters
+
+Go to `/etc/NetworkManager/system-connections` and create a file with the same name of the `public-wifi`. For `eduroam`, run `sudo vim eduroam` and paste the following configuration file inserting the correct parameters
 ```shell
 [connection]
 id=eduroam
@@ -158,7 +154,7 @@ method=auto
 ```
 >Note: in case of multiple `bssids`, insert them as a semicolon separated list `DC:A5:F4:9C:3E:10;DC:A5:F4:65:10:50;`.
 
-Now, reboot and then check that the `public-wifi` is connected running `nmcli d`
+Now, reboot and check that the `public-wifi` has been automatically connected running `nmcli d`
 ```shell
 DEVICE           TYPE      STATE      CONNECTION
 wlp5s1           wifi      connected  eduroam
@@ -167,7 +163,7 @@ enp5s0           ethernet  unmanaged  --
 lo               loopback  unmanaged  --
 ```
 
-Run by conmand-line `route -n` to check the new routing table listing all NICs with the correct rooting policy: the only available `gateway` must be the one related to the `public-wifi`
+Run `route -n` and check the new routing table is listing all NICs with the correct rooting policy: the only available `gateway` must be the `public-wifi`
 ```shell
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
@@ -177,6 +173,36 @@ Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
 192.168.1.0     0.0.0.0         255.255.255.0   U     0      0        0 enp2s0
 192.168.1.0     0.0.0.0         255.255.255.0   U     0      0        0 enp5s0
 ```
+
+To establish a synchronisation on the `private-network`, install the *Network Time Server* and enable it on boot
+```shell
+sudo apt-get install ntp
+sudo systemctl enable ntp
+```
+
+The `Network-Manager` has `ntpdate` as dependency. Due to this [bug](https://www.mail-archive.com/ubuntu-bugs%40lists.ubuntu.com/msg4946115.html), `ntp` cannot start on boot if `ntpdate` is installed. To remove `ntpdate ` run `sudo apt-get purge ntpdate`.
+
+Reboot the system and then run `ntpq -p`. If the Network Time Server is working as expected, the last command will return the list of known ntp servers.
+```shell
+     remote           refid      st t when poll reach   delay   offset  jitter
+==============================================================================
+ 0.ubuntu.pool.n .POOL.          16 p    -   64    0    0.000    0.000   0.000
+ 1.ubuntu.pool.n .POOL.          16 p    -   64    0    0.000    0.000   0.000
+ 2.ubuntu.pool.n .POOL.          16 p    -   64    0    0.000    0.000   0.000
+ 3.ubuntu.pool.n .POOL.          16 p    -   64    0    0.000    0.000   0.000
+ ntp.ubuntu.com  .POOL.          16 p    -   64    0    0.000    0.000   0.000
+ LOCAL(0)        .LOCL.          10 l    -   64    0    0.000    0.000   0.000
++139.59.199.215  158.43.128.33    2 u  168  512  377    3.610    1.284   6.029
++85.199.214.102  .GPS.            1 u   36   64  377    4.661   -0.575   2.365
++ntp0.pipex.net  .PPS.            1 u  144  512  377    3.421   -0.516   2.187
++host-87-242-168 .UPPS.           1 u  170  512  275   12.786   -0.516   4.679
+*85.199.214.100  .GPS.            1 u   33   64  377    4.698   -0.501   0.623
++y.ns.gin.ntt.ne 249.224.99.213   2 u  193  512  377    3.234   -0.170   7.358
++greenore.zeip.e 140.203.204.77   2 u  159  512  377    3.289    0.240   0.930
++sundown.speedwe 87.242.168.84    2 u  156  512  377    3.615   -0.454   1.488
++ldn-web.globaln 85.199.214.99    2 u  155  512  377    3.337   -0.260   4.971
+```
+The * is the one currently synchronised.
 
 To install **Tinyproxy** run on the command-line:
 ```shell
