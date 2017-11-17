@@ -3,7 +3,7 @@ The Radar platform is a healthcare pipeline to obtain clinical and health data f
 The main components of the system that will be required for integration of new devices are-
 1. [Management Portal ADD URL]() - This is the central management service of the Radar Platform. It offers services like authorization of different components, Creating and storing info of Subjects, Sources, Studies( or Projects),etc, Creating relationship between different components (like registering a source to a subject), etc. 
 2. [Rest Proxy ADD URL]() - Since the platform is based on [Apache Kafka ADD URL](), we can either send data directly into kafka via a producer or use a rest proxy. This is for sending data into kafka topics through a RESTful interface. This a confluent provided product so we can post data using http requests.
-3. [Schema Registry ADD URL]() - The data we send into the platform from our app or device will be converted to [AVRO ADD URL] format before going into kafka topics. For converting our data to avro, Rest proxy needs to know the schema (or format) of the data we are sending. These schemas are stored in the schema registry so that we don't have to send them with each request as this increases the latency.
+3. [Schema Registry ADD URL]() - The data we send into the platform from our app or device will be converted to [AVRO ADD URL]() format before going into kafka topics. For converting our data to avro, Rest proxy needs to know the schema (or format) of the data we are sending. These schemas are stored in the schema registry so that we don't have to send them with each request as this increases the latency.
 
 ## Step 1: Get the Access Token from the Management Portal
 ### 1. Get Token by scanning the QR code
