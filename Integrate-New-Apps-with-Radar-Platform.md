@@ -54,9 +54,41 @@ Now, you can parse the access token out of this response and use it in Authoriza
 ```
 Authorization: Bearer <your_access_token>
 ```
-
 ### 2. Get Token by using client credentials
+If you have a component that needs to register as a source with a subject but does not have the ability to scan a QR code (like a server side app), then you can also get an access token using the `client credentials grant type`.
+These client credentials are registered with the Management Portal using the oauth_client_credentials.csv file. More info on this at [Management Portal ADD URL](). When you have these credentials, you can just request a token at by making a POST request as follows - 
+```
+POST <management_portal_url>/oauth/token
+```
+With as content type-
+```
+application/x-www-form-urlencoded
+```
+And as body-
+```
+grant_type=client_credentials
+```
+And HTTP Basic Auth with `username=<your_client_id>` and `password=<your_client_secret>>`
 
+The response will look like - 
+```json
+{
+    "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJyYWRhcl9yZXN0YXBpIiwiYXVkIjpbInJlc19nYXRld2F5IiwicmVzX01hbmFnZW1lbnRQb3J0YWwiXSwic291cmNlcyI6W10sInNjb3BlIjpbIlNVQkpFQ1QuUkVBRCIsIlBST0pFQ1QuUkVBRCIsIlNPVVJDRS5SRUFEIiwiREVWSUNFVFlQRS5SRUFEIl0sImlzcyI6Ik1hbmFnZW1lbnRQb3J0YWwiLCJleHAiOjE1MTExODMyODksImlhdCI6MTUxMTE4MTQ4OSwianRpIjoiZWNkMTAzOTktZjM5YS00YjVhLTliZDUtYWViMjQ5MzBiMjYwIiwiY2xpZW50X2lkIjoicmFkYXJfcmVzdGFwaSJ9.mf9V8eHRRBrcoquEYpHL-mY7EICg2cWjYxK-_zaPiqFC38FSHFEouPWqP5dLpLyfjdVSxbdXw8JzSuUlpKif346Qmgq_HpI3hdiurqAiomjjrTiY4MWI6ukeGqAXvBFIo4aHjcUCh1EmUwXkGKRG6DDLK63nK98jyhAJxudW-j-eCBhw02QZUC47J53wCKkGamn9YaSMT2EDajM3YxpVV9-HG-klV8rY9zLXwVbX-G-BYBTSqOdyWZdvDJ5UstqOjFqo7lEQVIDK3lxvzwVBshN599X1PYbENX3oiu36AWC85kwxE3LVunDb7SuTPg1zDU0i5HKyCJHPDxhfvVx9S3ItdAf64Ixv2ytA90isHuWpBcYtLA4YUTap58Jgk4vKfUWeaXXiuzxGCdaEd0GohvMKr7a9Wjjlk9i4h2rkRgwt5DWyyxZqefNvUZMrFw81nLIg8xKQeat6Moh4lnBTTRvbwT1Rt4EQlj-ASrhXjqU6yPC7pxunUHW8TKmoKfuwGne3zEGPBHqlA8Cubm7MZQ47G0EnfMY8sl3NOBmDXQmRZfQkmEg0-POnmOurP7y5ZRBeJJmNuye1c1gwQ8hmSBz8s0Nef7dVg-jBvVwQSr4mugKQM7DR9AuFWVO8_VL0XSoeTBmNnGxQCy-WuWeSkq7T-V7Ig6axF4IOdbwD-sE",
+    "token_type": "bearer",
+    "expires_in": 1799,
+    "scope": "SUBJECT.READ PROJECT.READ SOURCE.READ DEVICETYPE.READ",
+    "sub": "radar_restapi",
+    "sources": [],
+    "iss": "ManagementPortal",
+    "iat": 1511181489,
+    "jti": "ecd10399-f39a-4b5a-9bd5-aeb24930b260"
+}
+```
+You can parse this JSON response to get the access token. Then use this token in the header with each request like - 
+```
+Authorization: Bearer <your_access_token>
+```
+This access token will have the access to all the resources listed in the scope parameter. The scope for a client can be changed in the Management Portal configuration.
 ## Step 2: Register your device or App as a source to a Subject
 
 ## Step 3: Get the schema version for the Topic
