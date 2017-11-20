@@ -113,7 +113,7 @@ And with Body as -
   "deviceCatalogVersion": "<your_version>",
   "deviceTypeModel": "<your_model>",
   "deviceTypeProducer": "<your_producer>"
-  "metaData" : [
+  "metaData": [
     {
       "key": "string",
       "value": "string"
@@ -143,7 +143,7 @@ This request above will return a response with information on the created source
 }
 ```
 
-The last step is to obtain a new access token that has the source information included since the old token does not contain the new source. This can be done easily by simply following the [Step 1](https://github.com/RADAR-CNS/RADAR-Docker/wiki/Integrate-New-Apps-with-Radar-Platform/_edit#step-1-get-the-access-token-from-the-management-portal) again using the refresh token obtained from the previous `access token + refresh token` response.
+The last step is to obtain a new access token that has the source information included since the old token does not contain the new source. This can be done easily by simply following the [Step 1](https://github.com/RADAR-CNS/RADAR-Docker/wiki/Integrate-New-Apps-with-Radar-Platform#step-1-get-the-access-token-from-the-management-portal) again using the refresh token obtained from the previous `access token + refresh token` response.
 Now you’re all set to start sending data!
 
 ## Step 3: Get the schema version for the Topic
