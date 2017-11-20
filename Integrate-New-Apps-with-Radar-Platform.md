@@ -88,8 +88,36 @@ You can parse this JSON response to get the access token. Then use this token in
 ```
 Authorization: Bearer <your_access_token>
 ```
+
 This access token will have the access to all the resources listed in the scope parameter. The scope for a client can be changed in the Management Portal configuration.
+#### Note that you will need to get a new access token when the current one expires. The expire time is contained within the JSON response.
+
 ## Step 2: Register your device or App as a source to a Subject
+For registering your device as a source to a subject, you need to have the `subject ID` of that subject. When you get the access token by scanning the QR code, this id is supplied in the parameter `sub`. For example, in the above example, subject ID would be - 
+```
+"sub" : "sub-1"
+```
+For the client_credentials grant type, the subject ID is not supplied with the token, so you will need to know the subject ID of the subject before you can register your device or app.
+Once you have the subject ID, You can easily make POST request as follows-
+```
+POST <management_portal_url>/api/subjects/<your_subject_ID>/sources
+```
+with Authorization Header as - 
+```
+Authorization: Bearer <your_access_token>
+```
+And with Body as - 
+```json
+{
+  "deviceCatalogVersion": "<your_version>",
+  "deviceTypeModel": "<your_model>",
+  "deviceTypeProducer": "<your_producer>"
+}
+```
+To get these values, you will need to log into the Management Portal as a System Admin and create a new DeviceType for your device or App and take the values from there. The values should be identical. Note that the new Device Type you just created should also be added to the project in which the subject to be paired is enrolled. Also make sure to enable Dynamic source registration when creating a new device. This is shown below - 
+
+![](https://raw.githubusercontent.com/wiki/RADAR-CNS/RADAR-Docker/images/devicetype.png)
+
 
 ## Step 3: Get the schema version for the Topic
 ### 1. Get versions of the schema
@@ -103,5 +131,6 @@ This access token will have the access to all the resources listed in the scope 
 ## Step 5: Additional enhancements
 ### Get the latest schema periodically
 ### Refresh the token before it expires
+Use OAuth client utils library. To see how it works see its implementation in [Redcap Integration App ADD URL]().
 ### Use OAuth client libraries if Java and client credentials grant type
 
