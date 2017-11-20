@@ -89,8 +89,9 @@ You can parse this JSON response to get the access token. Then use this token in
 Authorization: Bearer <your_access_token>
 ```
 
-This access token will have the access to all the resources listed in the scope parameter. The scope for a client can be changed in the Management Portal configuration.
-#### Note that you will need to get a new access token when the current one expires. The expire time is contained within the JSON response.
+This access token will have the access to all the resources listed in the scope parameter. The scope for a client can be changed in the Management Portal configuration.  
+
+**Note that you will need to get a new access token when the current one expires. The expire time is contained within the JSON response.**
 
 ## Step 2: Register your device or App as a source to a Subject
 For registering your device as a source to a subject, you need to have the `subject ID` of that subject. When you get the access token by scanning the QR code, this id is supplied in the parameter `sub`. For example, in the above example, subject ID would be - 
@@ -112,12 +113,38 @@ And with Body as -
   "deviceCatalogVersion": "<your_version>",
   "deviceTypeModel": "<your_model>",
   "deviceTypeProducer": "<your_producer>"
+  "metaData": [
+    {
+      "key": "string",
+      "value": "string"
+    }
+  ]
 }
 ```
-To get these values, you will need to log into the Management Portal as a System Admin and create a new DeviceType for your device or App and take the values from there. The values should be identical. Note that the new Device Type you just created should also be added to the project in which the subject to be paired is enrolled. Also make sure to enable Dynamic source registration when creating a new device. This is shown below - 
+To get these values, you will need to log into the Management Portal as a System Admin and create a new DeviceType for your device or App and take the values from there. The values should be identical. Meta-data is optional and can include any key and value pairs.
+
+Note that the new Device Type you just created should also be added to the project in which the subject to be paired is enrolled. Also make sure to enable Dynamic source registration when creating a new device. This is shown below - 
 
 ![](https://raw.githubusercontent.com/wiki/RADAR-CNS/RADAR-Docker/images/devicetype.png)
 
+This request above will return a response with information on the created source, e.g.:
+```json
+{
+  "id" : 1051,
+  "deviceTypeId" : 2,
+  "deviceTypeProducer" : "THINC-IT App",
+  "deviceTypeModel" : "App",
+  "deviceTypeCatalogVersion" : "v1",
+  "expectedSourceName" : null,
+  "sourceId" : "b1296d84-b26b-47f3-be0b-60ebd3405a66",
+  "sourceName" : "App-b1296d84",
+  "assigned" : true,
+  "attributes" : { }
+}
+```
+
+The last step is to obtain a new access token that has the source information included since the old token does not contain the new source. This can be done easily by simply following the [Step 1](https://github.com/RADAR-CNS/RADAR-Docker/wiki/Integrate-New-Apps-with-Radar-Platform/_edit#step-1-get-the-access-token-from-the-management-portal) again using the refresh token obtained from the previous `access token + refresh token` response.
+Now you’re all set to start sending data!
 
 ## Step 3: Get the schema version for the Topic
 ### 1. Get versions of the schema
