@@ -182,18 +182,177 @@ This will return the full information about the schema. A sample response is sho
     "schema": "{\"type\":\"record\",\"name\":\"ObservationKey\",\"namespace\":\"org.radarcns.kafka\",\"doc\":\"Key of an observation.\",\"fields\":[{\"name\":\"projectId\",\"type\":[\"null\",{\"type\":\"string\",\"avro.java.string\":\"String\"}],\"doc\":\"Project identifier. Null if unknown or the user is not enrolled in a project.\",\"default\":null},{\"name\":\"userId\",\"type\":{\"type\":\"string\",\"avro.java.string\":\"String\"},\"doc\":\"User Identifier created during the enrolment.\"},{\"name\":\"sourceId\",\"type\":{\"type\":\"string\",\"avro.java.string\":\"String\"},\"doc\":\"Unique identifier associated with the source.\"}]}"
 }
 ```
-Here the `"id"` parameter is the unique ID of the schema. Do this for both the key and value schemas. So in our case id of key schema is `5`.
+Here the `"id"` parameter is the unique ID of the schema. Do this for both the key and value schemas. So in our case id of key schema is `5`. This ID will not change very frequently (unless a new version of the schema is released) and thus you do not need to repeat this step very often.
 
 ## Step 4: Post data to the Platform
 Now that you have the id of the schema for key and value, you need to follow the steps below to send data into kafka via the Rest Proxy. 
 ### 1. Add the access token to the request header
-
+Add an `Authorization` header with each request when sending the data. This will contain the access token as the Bearer and will look like - 
+```
+Authorization: Bearer <your_access_token>
+```
+Note that you will only be able to send the data for the subjects and sources that is contained within the token.
 ### 2. Create request body
+Next step is to add a body to each request that comprises of the Schema Id of key and value and The Data you want to send in `key: value` pairs.
+The Structure of the body will look something like -
+```json
+{
+  "key_schema_id": <your_key_schema_id>,
+  "value_schema_id": <your_value_schema_id>,
+  "records": [
+     {
+        "key": {"a": "b"},
+        "value": {"c", "d"}
+     }
+  ]
+}
+```
+Substitute the schema IDs for key and value you found out in the previous step. Note that the key and value should be in the same format as the schema or else you will get an error code.
+
 ### 3. Post the record to kafka
+Now that everything is set up, you just need to make a POST request to the Rest Proxy end point. In case of RADAR-Docker (or Radar Platform), the Rest Proxy sits behind a [Gateway ADD URL]() that passes only authorized requests to Rest Proxy. This is located at the end-point `/kafka`, so we will make a post to a topic at this end-point. 
+```
+POST <your_radar_platform_url>/kafka/<your_topic_name>
+```
+Substitute the topic_name with the desired topic and which corresponds to the schemas in the request body. Thats it, you should now be able to send data into kafka topics. If the POST is successful you will receive a 200 response. If not, then there is probably something wrong with the body or schemas.
 
 ## Step 5: Additional enhancements
+In addition to the process above, the following enhancements or tweaks may make your app more easy to implement and robust.
 ### Get the latest schema periodically
-Can get names of all schemas using
+Although the schema IDs don't change very often but the schema registry may be updated with a newer version of the same schema which will have a different ID.
+It is thus a good practice to retrieve the ID of the latest schema every once in a while (Maybe schedule a daily check).
+If you want to get the names of all the schemas in the schema registry, you can make a request like -
+```
+GET <your_schema_registry_url>/schema/subjects
+```
+This will produce a response with all the schemas for key and value like -
+```
+[
+    "android_phone_magnetic_field-value",
+    "android_phone_acceleration-key",
+    "android_phone_relative_location-value",
+    "application_record_counts-value",
+    "android_pebble_2_heartrate-value",
+    "android_phone_light-value",
+    "android_empatica_e4_inter_beat_interval-key",
+    "android_empatica_e4_inter_beat_interval-value",
+    "android_phone_magnetic_field-key",
+    "android_pebble_2_battery_level-value",
+    "android_phone_light-key",
+    "android_phone_usage_event-value",
+    "android_biovotion_vsm1_galvanic_skin_response-value",
+    "android_pebble_2_heartrate-key",
+    "application_external_time-value",
+    "android_biovotion_vsm1_energy-value",
+    "android_phone_call-key",
+    "android_pebble_2_acceleration-key",
+    "questionnaire_phq8-value",
+    "android_phone_bluetooth_devices-key",
+    "android_empatica_e4_acceleration-key",
+    "android_phone_gyroscope-value",
+    "android_biovotion_vsm1_heartrate_variability-value",
+    "android_phone_user_interaction-key",
+    "android_phone_user_interaction-value",
+    "android_phone_call-value",
+    "android_phone_usage_event-key",
+    "android_biovotion_vsm1_energy-key",
+    "android_biovotion_vsm1_oxygen_saturation-value",
+    "android_biovotion_vsm1_heartrate_variability-key",
+    "application_uptime-value",
+    "android_biovotion_vsm1_ppg_raw-value",
+    "android_phone_gyroscope-key",
+    "application_server_status-value",
+    "android_pebble_2_heartrate_filtered-value",
+    "android_biovotion_vsm1_acceleration-key",
+    "android_empatica_e4_electrodermal_activity-value",
+    "android_biovotion_vsm1_temperature-value",
+    "android_empatica_e4_acceleration-value",
+    "application_external_time-key",
+    "android_phone_step_count-key",
+    "android_phone_relative_location-key",
+    "android_biovotion_vsm1_temperature-key",
+    "android_biovotion_vsm1_led_current-key",
+    "android_phone_battery_level-key",
+    "android_phone_step_count-value",
+    "questionnaire_phq8-key",
+    "android_phone_sms_unread-value",
+    "thincit_trails-value",
+    "android_biovotion_vsm1_acceleration-value",
+    "android_pebble_2_heartrate_filtered-key",
+    "android_biovotion_vsm1_galvanic_skin_response-key",
+    "android_pebble_2_acceleration-value",
+    "thincit_symbol_check-value",
+    "android_phone_contacts-value",
+    "application_server_status-key",
+    "android_biovotion_vsm1_battery_level-key",
+    "thincit_symbol_check-key",
+    "thincit_spotter-key",
+    "android_biovotion_vsm1_oxygen_saturation-key",
+    "android_empatica_e4_electrodermal_activity-key",
+    "android_phone_bluetooth_devices-value",
+    "thincit_code_breaker-key",
+    "android_phone_sms_unread-key",
+    "application_record_counts-key",
+    "thincit_code_breaker-value",
+    "android_phone_sms-key",
+    "android_phone_acceleration-value",
+    "android_phone_battery_level-value",
+    "android_biovotion_vsm1_ppg_raw-key",
+    "android_empatica_e4_blood_volume_pulse-value",
+    "application_uptime-key",
+    "thincit_spotter-value",
+    "android_phone_sms-value",
+    "android_biovotion_vsm1_led_current-value",
+    "android_empatica_e4_blood_volume_pulse-key",
+    "android_empatica_e4_temperature-key",
+    "thincit_trails-key",
+    "android_biovotion_vsm1_respiration_rate-key",
+    "android_empatica_e4_battery_level-value",
+    "android_empatica_e4_temperature-value",
+    "android_biovotion_vsm1_blood_volume_pulse-value",
+    "android_pebble_2_battery_level-key",
+    "android_biovotion_vsm1_respiration_rate-value",
+    "android_phone_contacts-key",
+    "android_biovotion_vsm1_battery_level-value",
+    "android_empatica_e4_battery_level-key",
+    "android_biovotion_vsm1_heartrate-key",
+    "android_biovotion_vsm1_blood_volume_pulse-key",
+    "android_biovotion_vsm1_heartrate-value"
+]
+```
 ### Refresh the token before it expires
-### Use OAuth client libraries if Java and client credentials grant type
-Use OAuth client utils library. To see how it works see its implementation in source code of [Redcap Integration App](https://github.com/RADAR-CNS/RADAR-RedcapIntegration).
+The Access token obtained in [Step 1]() will expire in sometime, specified by the parameter `"expires_in"` that is contained in the JSON response along with the token. You should take care to get a new Access token whenever the current one expires using the current refresh_token. Otherwise the old token will expire and the app will not be able send data to kafka. For easy implementation of this, the java libraries are described in the next part.
+### Use OAuth client libraries if implementing in Java
+If you are using the client_credentials grant type then you can use Java library `oauth-client-util` which is available at bintray. For use in gradle, add this - 
+```groovy
+...
+repositories {
+    mavenCentral()
+    maven { url 'https://dl.bintray.com/radar-cns/org.radarcns' }
+}
+dependencies {
+...
+    compile group: 'org.radarcns', name: 'oauth-client-util', version: 0.2.1
+...
+}
+...
+```
+To see how how to use it see its implementation in source code of [Redcap Integration App](https://github.com/RADAR-CNS/RADAR-RedcapIntegration).
+
+If you are using the refresh token grant type, then the libraries for QR code and OAuth2 available at [QR code library](https://github.com/RADAR-CNS/radar-commons-android/tree/master/radar-android-login-qr) and [OAuth2 library](https://github.com/RADAR-CNS/radar-commons-android/tree/master/radar-android-login-oauth2) maybe useful. To include these, add the following your build.gradle file - 
+```groovy
+...
+repositories {
+    jcenter()
+    maven { url  'http://dl.bintray.com/radar-cns/org.radarcns' }
+    ...
+}
+
+dependencies {
+    ...
+    compile 'org.radarcns:radar-android-login-oauth2:0.3'
+    compile 'org.radarcns:radar-android-login-qr:0.3'
+    ...
+}
+...
+```
