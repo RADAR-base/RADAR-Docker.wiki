@@ -207,10 +207,10 @@ The Structure of the body will look something like -
   ]
 }
 ```
-Substitute the schema IDs for key and value you found out in the previous step. Note that the key and value should be in the same format as the schema or else you will get an error code.
+Substitute the schema IDs for key and value you found out in the previous step. Note that the key and value of the record should be in the same format as the schema or else you will get an error code.
 
 ### 3. Post the record to kafka
-Now that everything is set up, you just need to make a POST request to the Rest Proxy end point. In case of RADAR-Docker (or Radar Platform), the Rest Proxy sits behind a [Gateway ADD URL]() that passes only authorized requests to Rest Proxy. This is located at the end-point `/kafka`, so we will make a post to a topic at this end-point. 
+Now that everything is set up, you just need to make a POST request to the Rest Proxy end point. In case of RADAR-Docker (or Radar Platform), the Rest Proxy sits behind a [Gateway](https://github.com/RADAR-CNS/RADAR-Gateway) that passes only authorized requests to Rest Proxy. This is located at the end-point `/kafka`, so we will make a post to a topic at this end-point. 
 ```
 POST <your_radar_platform_url>/kafka/<your_topic_name>
 ```
@@ -218,6 +218,8 @@ Substitute the topic_name with the desired topic and which corresponds to the sc
 
 ## Step 5: Additional enhancements
 In addition to the process above, the following enhancements or tweaks may make your app more easy to implement and robust.
+
+
 ### Get the latest schema periodically
 Although the schema IDs don't change very often but the schema registry may be updated with a newer version of the same schema which will have a different ID.
 It is thus a good practice to retrieve the ID of the latest schema every once in a while (Maybe schedule a daily check).
@@ -320,8 +322,11 @@ This will produce a response with all the schemas for key and value like -
     "android_biovotion_vsm1_heartrate-value"
 ]
 ```
+
 ### Refresh the token before it expires
 The Access token obtained in [Step 1]() will expire in sometime, specified by the parameter `"expires_in"` that is contained in the JSON response along with the token. You should take care to get a new Access token whenever the current one expires using the current refresh_token. Otherwise the old token will expire and the app will not be able send data to kafka. For easy implementation of this, the java libraries are described in the next part.
+
+
 ### Use OAuth client libraries if implementing in Java
 If you are using the client_credentials grant type then you can use Java library `oauth-client-util` which is available at bintray. For use in gradle, add this - 
 ```groovy
