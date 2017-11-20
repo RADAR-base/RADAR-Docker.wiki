@@ -10,7 +10,12 @@ The access token from Management Portal(MP) is required for authorization across
 ### 1. Get Token by scanning the QR code
 This method involves obtaining two tokens. This method is appropriate for applications that need to register themselves to a subject and send data for that subject. Note that this method will only give you access rights for that particular subject. If you need additional rights, then the other method may be more appropriate for your use-case. You can use any available library for scanning the QR code. A QR code is available on the Project's page in which the subject is enrolled in. When you select `pair app` option on the subject on the management portal, you will be presented with a menu where you can generate a QR code for your app type. 
 [ADD IMAGE OF MP QR CODE PAGE]()
-This QR code contains a refresh token. 
+This QR code contains a refresh token. This refresh token can be used used to query the Management Portal for an access token using the client id and secret as authorization header. The QR code has information as shown in the sample below - 
+
+```json
+
+```
+
 ### 2. Get Token by using client credentials
 
 ## Step 2: Register your device or App as a source to a Subject
