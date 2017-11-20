@@ -1,9 +1,9 @@
 # Integrate New Apps with Radar Platform
-The Radar platform is a healthcare pipeline to obtain clinical and health data from various active and passive sources like questionnaires, wearable devices, phone sensors, etc. The platform is open source and is based on top of [apache kafka ADD URL]() and is built as such to accommodate easy integration of future devices and applications to the platform.
+The Radar platform is a healthcare pipeline to obtain clinical and health data from various active and passive sources like questionnaires, wearable devices, phone sensors, etc. The platform is open source and is based on top of [apache kafka](https://kafka.apache.org/) and is built as such to accommodate easy integration of future devices and applications to the platform.
 The main components of the system that will be required for integration of new devices are-
-1. [Management Portal ADD URL]() - This is the central management service of the Radar Platform. It offers services like authorization of different components, Creating and storing info of Subjects, Sources, Studies( or Projects),etc, Creating relationship between different components (like registering a source to a subject), etc. 
-2. [Rest Proxy ADD URL]() - Since the platform is based on [Apache Kafka ADD URL](), we can either send data directly into kafka via a producer or use a rest proxy. This is for sending data into kafka topics through a RESTful interface. This a confluent provided product so we can post data using http requests.
-3. [Schema Registry ADD URL]() - The data we send into the platform from our app or device will be converted to [AVRO ADD URL]() format before going into kafka topics. For converting our data to avro, Rest proxy needs to know the schema (or format) of the data we are sending. These schemas are stored in the schema registry so that we don't have to send them with each request as this increases the latency.
+1. [Management Portal](https://github.com/RADAR-CNS/ManagementPortal) - This is the central management service of the Radar Platform. It offers services like authorization of different components, Creating and storing info of Subjects, Sources, Studies( or Projects),etc, Creating relationship between different components (like registering a source to a subject), etc. 
+2. [Rest Proxy](docs.confluent.io/current/kafka-rest/docs/index.html) - Since the platform is based on [Apache Kafka](https://kafka.apache.org/), we can either send data directly into kafka via a producer or use a rest proxy. This is for sending data into kafka topics through a RESTful interface. This a confluent provided product so we can post data using http requests.
+3. [Schema Registry](docs.confluent.io/current/schema-registry/docs/index.html) - The data we send into the platform from our app or device will be converted to [AVRO](https://avro.apache.org/) format before going into kafka topics. For converting our data to avro, Rest proxy needs to know the schema (or format) of the data we are sending. These schemas are stored in the schema registry so that we don't have to send them with each request as this increases the latency.
 
 ## Step 1: Get the Access Token from the Management Portal
 The access token from Management Portal(MP) is required for authorization across the platform. Without this token, you can neither register your device nor send data into the platform. There are 2 ways in which access token can be obtained from the MP. They are discussed in the following sub-sections
@@ -56,7 +56,7 @@ Authorization: Bearer <your_access_token>
 ```
 ### 2. Get Token by using client credentials
 If you have a component that needs to register as a source with a subject but does not have the ability to scan a QR code (like a server side app), then you can also get an access token using the `client credentials grant type`.
-These client credentials are registered with the Management Portal using the oauth_client_credentials.csv file. More info on this at [Management Portal ADD URL](). When you have these credentials, you can just request a token at by making a POST request as follows - 
+These client credentials are registered with the Management Portal using the oauth_client_credentials.csv file. More info on this at [Management Portal](https://github.com/RADAR-CNS/ManagementPortal). When you have these credentials, you can just request a token at by making a POST request as follows - 
 ```
 POST <management_portal_url>/oauth/token
 ```
@@ -113,7 +113,7 @@ And with Body as -
   "deviceCatalogVersion": "<your_version>",
   "deviceTypeModel": "<your_model>",
   "deviceTypeProducer": "<your_producer>"
-  "metaData": [
+  "metaData" : [
     {
       "key": "string",
       "value": "string"
@@ -158,6 +158,6 @@ Now you’re all set to start sending data!
 ## Step 5: Additional enhancements
 ### Get the latest schema periodically
 ### Refresh the token before it expires
-Use OAuth client utils library. To see how it works see its implementation in [Redcap Integration App ADD URL]().
+Use OAuth client utils library. To see how it works see its implementation in source code of [Redcap Integration App](https://github.com/RADAR-CNS/RADAR-RedcapIntegration).
 ### Use OAuth client libraries if Java and client credentials grant type
 
