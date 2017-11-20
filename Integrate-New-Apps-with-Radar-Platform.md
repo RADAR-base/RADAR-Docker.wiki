@@ -149,9 +149,17 @@ The last step is to obtain a new access token that has the source information in
 Now you’re all set to start sending data!
 
 ## Step 3: Get the schema version for the Topic
-Now that the authorization and source-subject registration is complete, we will need a particular schema (format) in which to send the data from the new App or device. These schemas are registered with 
+Now that the authorization and source-subject registration is complete, we will need a particular schema (format) in which to send the data from the new App or device. These schemas are registered with the schema registry using the `kafka-radarinit` by taking schema from the github repo [RADAR-Schemas](https://github.com/RADAR-CNS/RADAR-Schemas). So you will have to add the schema and specifications to the github repo or you can add them to the `etc/schema` folder when deploying your RADAR-Docker platform [here](https://github.com/RADAR-CNS/RADAR-Docker/tree/dev/dcompose-stack/radar-cp-hadoop-stack/etc/schema). 
+
 ### 1. Get versions of the schema
+After the schemas and topics are registered with the schema registry, you can query the schema registry to get all the versions of a particular schema. For example, if the topic name you want to send the data to is `android_phone_battery_level`, then the key and value schemas for this topic will be `android_phone_battery_level-key` and `android_phone_battery_level-value` respectively. 
+Now to get the versions of a particular schema, lets suppose `android_phone_battery_level-key`, you will need to make the following GET request like - 
+```
+GET <your_schema_registry_url>/subjects/android_phone_battery_level-key/versions
+```
+
 ### 2. Get the id of the latest version of the schema
+
 
 ## Step 4: Post data to the Platform
 ### 1. Add the access token to the request header
