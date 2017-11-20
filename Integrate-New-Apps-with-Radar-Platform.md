@@ -185,8 +185,9 @@ This will return the full information about the schema. A sample response is sho
 Here the `"id"` parameter is the unique ID of the schema. Do this for both the key and value schemas. So in our case id of key schema is `5`.
 
 ## Step 4: Post data to the Platform
-Now that you have the id of the schema, 
+Now that you have the id of the schema for key and value, you need to follow the steps below to send data into kafka via the Rest Proxy. 
 ### 1. Add the access token to the request header
+
 ### 2. Create request body
 ### 3. Post the record to kafka
 
