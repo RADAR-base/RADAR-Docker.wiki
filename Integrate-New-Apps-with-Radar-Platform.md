@@ -30,7 +30,7 @@ application/x-www-form-urlencoded
 ```
 And as body-
 ```
-grant_type=refresh_token&refresh_token=<refresh_token>
+grant_type=refresh_token&refresh_token=<your_refresh_token>
 ```
 And HTTP Basic Authorization with OAuth client Id and OAuth client secret as the username and password respectively.
 
@@ -50,7 +50,10 @@ The response will be a JSON structure as follows -
   "jti" : "adb285a4-3b0f-4593-88ef-ad395663007f"
 }
 ```
-Now, you can parse the access token out of this response and 
+Now, you can parse the access token out of this response and use it in Authorization header with each request. Note that this token will only grant you privileges to the resources related to the paired subject. Add the following to the header to get access with each request- 
+```
+Authorization: Bearer <your_access_token>
+```
 
 ### 2. Get Token by using client credentials
 
