@@ -157,18 +157,42 @@ Now to get the versions of a particular schema, lets suppose `android_phone_batt
 ```
 GET <your_schema_registry_url>/subjects/android_phone_battery_level-key/versions
 ```
+The request above will return a response with all the versions in an array like this - 
+```json
+[1,2,3]
+```
+You need to take the largest value because this is the latest version of the schema for both the key and value.
 
 ### 2. Get the id of the latest version of the schema
-
+Now that you have the latest version, you need to get the unique integer ID of that schema. This is the unique identifier that we will send with each request to Rest Proxy.
+To get the schema ID, just make a GET request like - 
+```
+GET <your_schema_registry_url>/subjects/android_phone_battery_level-key/versions/<your_latest_schema_version>
+```
+So in our case going with the example above, the request will be made to 
+```
+GET <your_schema_registry_url>/subjects/android_phone_battery_level-key/versions/3
+```
+This will return the full information about the schema. A sample response is shown below - 
+```json
+{
+    "subject": "android_phone_battery_level-key",
+    "version": 3,
+    "id": 5,
+    "schema": "{\"type\":\"record\",\"name\":\"ObservationKey\",\"namespace\":\"org.radarcns.kafka\",\"doc\":\"Key of an observation.\",\"fields\":[{\"name\":\"projectId\",\"type\":[\"null\",{\"type\":\"string\",\"avro.java.string\":\"String\"}],\"doc\":\"Project identifier. Null if unknown or the user is not enrolled in a project.\",\"default\":null},{\"name\":\"userId\",\"type\":{\"type\":\"string\",\"avro.java.string\":\"String\"},\"doc\":\"User Identifier created during the enrolment.\"},{\"name\":\"sourceId\",\"type\":{\"type\":\"string\",\"avro.java.string\":\"String\"},\"doc\":\"Unique identifier associated with the source.\"}]}"
+}
+```
+Here the `"id"` parameter is the unique ID of the schema. Do this for both the key and value schemas. So in our case id of key schema is `5`.
 
 ## Step 4: Post data to the Platform
+Now that you have the id of the schema, 
 ### 1. Add the access token to the request header
 ### 2. Create request body
 ### 3. Post the record to kafka
 
 ## Step 5: Additional enhancements
 ### Get the latest schema periodically
+Can get names of all schemas using
 ### Refresh the token before it expires
-Use OAuth client utils library. To see how it works see its implementation in source code of [Redcap Integration App](https://github.com/RADAR-CNS/RADAR-RedcapIntegration).
 ### Use OAuth client libraries if Java and client credentials grant type
-
+Use OAuth client utils library. To see how it works see its implementation in source code of [Redcap Integration App](https://github.com/RADAR-CNS/RADAR-RedcapIntegration).
