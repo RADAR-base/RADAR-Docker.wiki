@@ -195,14 +195,14 @@ Note that you will only be able to send the data for the subjects and sources th
 ### 2. Create request body
 Next step is to add a body to each request that comprises of the Schema Id of key and value and The Data you want to send in `key: value` pairs.
 The Structure of the body will look something like -
-```json
+```javascript
 {
   "key_schema_id": <your_key_schema_id>,
   "value_schema_id": <your_value_schema_id>,
   "records": [
      {
         "key": {"a": "b"},
-        "value": {"c", "d"}
+        "value": {"c": "d"}
      }
   ]
 }
@@ -356,3 +356,4 @@ dependencies {
 }
 ...
 ```
+On information about implementation, take a look at the source code of [radar-prmt-android app](https://github.com/RADAR-CNS/radar-prmt-android)
