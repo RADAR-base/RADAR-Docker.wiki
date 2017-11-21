@@ -149,7 +149,7 @@ The last step is to obtain a new access token that has the source information in
 Now you’re all set to start sending data!
 
 ## Step 3: Get the schema version for the Topic
-Now that the authorization and source-subject registration is complete, we will need a particular schema (format) in which to send the data from the new App or device. These schemas are registered with the schema registry using the `kafka-radarinit` by taking schema from the github repo [RADAR-Schemas](https://github.com/RADAR-CNS/RADAR-Schemas). So you will have to add the schema and specifications to the github repo or you can add them to the `etc/schema` folder when deploying your RADAR-Docker platform [here](https://github.com/RADAR-CNS/RADAR-Docker/tree/dev/dcompose-stack/radar-cp-hadoop-stack/etc/schema). 
+Now that the authorization and source-subject registration is complete, we will need a particular schema (format) in which to send the data from the new App or device. These schemas are registered with the schema registry using the `kafka-radarinit` by taking schema from the github repo [RADAR-Schemas](https://github.com/RADAR-CNS/RADAR-Schemas). So you will have to add the schema and specifications to the github repo or you can add them to the `etc/schema` folder when deploying your RADAR-Docker platform [here](https://github.com/RADAR-CNS/RADAR-Docker/tree/dev/dcompose-stack/radar-cp-hadoop-stack/etc/schema). The schema registry API follows the [Confluent Schema Registry API](https://docs.confluent.io/current/schema-registry/docs/api.html#overview), except it disallows POST and PUT requests.
 
 ### 1. Get versions of the schema
 After the schemas and topics are registered with the schema registry, you can query the schema registry to get all the versions of a particular schema. For example, if the topic name you want to send the data to is `android_phone_battery_level`, then the key and value schemas for this topic will be `android_phone_battery_level-key` and `android_phone_battery_level-value` respectively. 
@@ -210,9 +210,11 @@ The Structure of the body will look something like -
 Substitute the schema IDs for key and value you found out in the previous step. Note that the key and value of the record should be in the same format as the schema or else you will get an error code.
 
 ### 3. Post the record to kafka
-Now that everything is set up, you just need to make a POST request to the Rest Proxy end point. In case of RADAR-Docker (or Radar Platform), the Rest Proxy sits behind a [Gateway](https://github.com/RADAR-CNS/RADAR-Gateway) that passes only authorized requests to Rest Proxy. This is located at the end-point `/kafka`, so we will make a post to a topic at this end-point. 
+Now that everything is set up, you just need to make a POST request to the Confluent Rest Proxy endpoint. The [Confluent Rest Proxy API](https://docs.confluent.io/current/kafka-rest/docs/api.html#overview) is exposed, but only for Avro data and with additional RADAR Schema content validation. In case of RADAR-Docker (or Radar Platform), the Rest Proxy sits behind a [Gateway](https://github.com/RADAR-CNS/RADAR-Gateway) that passes only authorized requests to Rest Proxy. This is located at the end-point `/kafka`, so we will make a post to a topic at this end-point. 
 ```
 POST <your_radar_platform_url>/kafka/<your_topic_name>
+Content-Type: application/vnd.kafka.avro.v2+json
+Accept: application/vnd.kafka.v2+json
 ```
 Substitute the topic_name with the desired topic and which corresponds to the schemas in the request body. Thats it, you should now be able to send data into kafka topics. If the POST is successful you will receive a 200 response. If not, then there is probably something wrong with the body or schemas.
 
