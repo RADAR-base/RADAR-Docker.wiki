@@ -112,15 +112,10 @@ Authorization: Bearer <your_access_token>
 And with Body as - 
 ```javascript
 {
-  "deviceCatalogVersion": "<your_version>",
-  "deviceTypeModel": "<your_model>",
-  "deviceTypeProducer": "<your_producer>"
-  "metaData": [
-    {
-      "key": "string",
-      "value": "string"
-    }
-  ]
+
+  "sourceTypeCatalogVersion": "<your_version>",
+  "sourceTypeModel": "<your_model>",
+  "sourceTypeProducer": "<your_model>"
 }
 ```
 To get these values, you will need to log into the Management Portal as a System Admin and create a new DeviceType for your device or App and take the values from there. The values should be identical. Meta-data is optional and can include any key and value pairs.
@@ -129,6 +124,7 @@ Note that the new Device Type you just created should also be added to the proje
 
 ![](https://raw.githubusercontent.com/wiki/RADAR-CNS/RADAR-Docker/images/devicetype.png)
 
+* Note that these values have been changed to `Source` instead of `Device` in the above screenshot.
 This request above will return a response with information on the created source, e.g.:
 ```javascript
 {
