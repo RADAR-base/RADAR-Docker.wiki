@@ -129,10 +129,10 @@ This request above will return a response with information on the created source
 ```javascript
 {
   "id" : 1051,
-  "deviceTypeId" : 2,
-  "deviceTypeProducer" : "THINC-IT App",
-  "deviceTypeModel" : "App",
-  "deviceTypeCatalogVersion" : "v1",
+  "sourceTypeId" : 2,
+  "sourceTypeProducer" : "THINC-IT App",
+  "sourceTypeModel" : "App",
+  "sourceTypeCatalogVersion" : "v1",
   "expectedSourceName" : null,
   "sourceId" : "b1296d84-b26b-47f3-be0b-60ebd3405a66",
   "sourceName" : "App-b1296d84",
