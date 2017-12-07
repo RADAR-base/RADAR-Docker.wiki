@@ -178,6 +178,10 @@ This will return the full information about the schema. A sample response is sho
     "schema": "{\"type\":\"record\",\"name\":\"ObservationKey\",\"namespace\":\"org.radarcns.kafka\",\"doc\":\"Key of an observation.\",\"fields\":[{\"name\":\"projectId\",\"type\":[\"null\",{\"type\":\"string\",\"avro.java.string\":\"String\"}],\"doc\":\"Project identifier. Null if unknown or the user is not enrolled in a project.\",\"default\":null},{\"name\":\"userId\",\"type\":{\"type\":\"string\",\"avro.java.string\":\"String\"},\"doc\":\"User Identifier created during the enrolment.\"},{\"name\":\"sourceId\",\"type\":{\"type\":\"string\",\"avro.java.string\":\"String\"},\"doc\":\"Unique identifier associated with the source.\"}]}"
 }
 ```
+Note that you can also make a GET request to get the latest version like - 
+```
+GET <your_schema_registry_url>/subjects/android_phone_battery_level-key/versions/latest
+```
 Here the `"id"` parameter is the unique ID of the schema. Do this for both the key and value schemas. So in our case id of key schema is `5`. This ID will not change very frequently (unless a new version of the schema is released) and thus you do not need to repeat this step very often.
 
 ## Step 4: Post data to the Platform
